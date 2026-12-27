@@ -1,10 +1,10 @@
+
 import {
   ArrowUpRight,
   ArrowRight,
   HeartPulse,
   Menu,
   X,
-  Plus,
   CalendarDays,
   Clock3,
   MapPin,
@@ -12,6 +12,7 @@ import {
   ChevronDown,
   Sun,
   Moon,
+  ArrowUp,
 } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import "./App.css";
@@ -56,6 +57,8 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeFaq, setActiveFaq] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
   const [darkMode, setDarkMode] = useState(() => {
     try {
       return localStorage.getItem("medora-theme") === "dark";
@@ -64,16 +67,19 @@ function App() {
     }
   });
 
+  // Theme toggle
   useEffect(() => {
     document.documentElement.classList.toggle("dark-theme", darkMode);
     document.body.classList.toggle("dark-theme", darkMode);
+
     try {
       localStorage.setItem("medora-theme", darkMode ? "dark" : "light");
     } catch {
-      // Theme still works for this session if storage is unavailable.
+      // Theme still works for this session.
     }
   }, [darkMode]);
 
+  // Scroll reveal animation
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -93,10 +99,31 @@ function App() {
     return () => observer.disconnect();
   }, []);
 
+  // Show back-to-top button after scrolling
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowBackToTop(window.scrollY > 350);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    handleScroll();
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const closeMenu = () => setMenuOpen(false);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
 
   return (
     <div className="site-shell">
+      {/* Announcement */}
       <div className="announcement">
         <span className="announcement-dot" />
         Thoughtful care. Healthier hearts.
@@ -105,11 +132,13 @@ function App() {
         </span>
       </div>
 
+      {/* Navigation */}
       <header className="navbar">
         <a href="#home" className="brand" onClick={closeMenu}>
           <span className="brand-icon">
             <HeartPulse size={23} strokeWidth={1.7} />
           </span>
+
           <span>
             MEDORA
             <small>THE ART OF BETTER HEALTH</small>
@@ -134,6 +163,7 @@ function App() {
           >
             {darkMode ? <Sun size={18} /> : <Moon size={18} />}
           </button>
+
           <a className="nav-cta" href="#appointment" onClick={closeMenu}>
             Book a Consultation <ArrowUpRight size={16} />
           </a>
@@ -141,6 +171,7 @@ function App() {
 
         <button
           className="menu-toggle"
+          type="button"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation"
         >
@@ -149,6 +180,7 @@ function App() {
       </header>
 
       <main>
+        {/* Hero */}
         <section className="hero" id="home">
           <div className="hero-copy">
             <div className="eyebrow">
@@ -174,6 +206,7 @@ function App() {
               <a href="#appointment" className="button-primary">
                 Schedule a Visit <ArrowUpRight size={17} />
               </a>
+
               <a href="#about" className="text-link">
                 Meet Dr. Meera <ArrowRight size={17} />
               </a>
@@ -183,6 +216,7 @@ function App() {
               <div className="trust-icon">
                 <HeartPulse size={20} />
               </div>
+
               <div>
                 <strong>Care that puts you first.</strong>
                 <span>Every heartbeat. Every individual.</span>
@@ -194,8 +228,10 @@ function App() {
             <div className="hero-image">
               <img
                 src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&q=85"
-                alt="Professional doctor portrait"
+                alt="Mock professional doctor portrait"
+                loading="eager"
               />
+
               <div className="image-caption">
                 <span>01 / YOUR HEALTH JOURNEY</span>
                 <ArrowUpRight size={18} />
@@ -209,34 +245,48 @@ function App() {
                 </span>
                 <span className="status-dot" />
               </div>
+
               <strong>Care beyond the clinic.</strong>
-              <p>Because your wellbeing deserves more than a consultation.</p>
-              <a href="#approach">Discover our approach <ArrowRight size={14} /></a>
+
+              <p>
+                Because your wellbeing deserves more than a consultation.
+              </p>
+
+              <a href="#approach">
+                Discover our approach <ArrowRight size={14} />
+              </a>
             </div>
 
-            <div className="hero-side-label">EXPERTISE · EMPATHY · EXCELLENCE</div>
+            <div className="hero-side-label">
+              EXPERTISE · EMPATHY · EXCELLENCE
+            </div>
           </div>
         </section>
 
+        {/* Statistics */}
         <section className="stats-strip">
           <div>
             <span className="stat-number">12<span>+</span></span>
             <span className="stat-label">Years of experience</span>
           </div>
+
           <div>
             <span className="stat-number">5k<span>+</span></span>
             <span className="stat-label">Consultations</span>
           </div>
+
           <div>
             <span className="stat-number">1:1</span>
             <span className="stat-label">Personalised care</span>
           </div>
+
           <div className="stats-note">
             <span>YOUR HEART,</span>
             <span>IN GOOD HANDS.</span>
           </div>
         </section>
 
+        {/* About */}
         <section className="about section-padding reveal" id="about">
           <div className="section-label">
             <span>01</span> / GET TO KNOW YOUR DOCTOR
@@ -246,8 +296,10 @@ function App() {
             <div className="about-image-wrap">
               <img
                 src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=1000&q=85"
-                alt="Doctor in a medical consultation"
+                alt="Mock doctor profile photograph"
+                loading="lazy"
               />
+
               <div className="image-note">
                 <span>DR. MEERA SHAH</span>
                 <span>YOUR PARTNER IN HEART HEALTH</span>
@@ -255,7 +307,10 @@ function App() {
             </div>
 
             <div className="about-content">
-              <span className="small-kicker">MEDICINE WITH A HUMAN TOUCH</span>
+              <span className="small-kicker">
+                MEDICINE WITH A HUMAN TOUCH
+              </span>
+
               <h2>
                 Beyond the
                 <br />
@@ -282,6 +337,7 @@ function App() {
                   <span>QUALIFICATION</span>
                   <strong>MD, DM Cardiology</strong>
                 </div>
+
                 <div>
                   <span>EXPERIENCE</span>
                   <strong>12+ Years in Practice</strong>
@@ -295,6 +351,7 @@ function App() {
           </div>
         </section>
 
+        {/* Specialties */}
         <section className="specialties section-padding reveal" id="specialties">
           <div className="section-label">
             <span>02</span> / AREAS OF EXPERTISE
@@ -302,13 +359,17 @@ function App() {
 
           <div className="section-heading">
             <div>
-              <span className="small-kicker">A THOUGHTFUL APPROACH TO EVERY HEART</span>
+              <span className="small-kicker">
+                A THOUGHTFUL APPROACH TO EVERY HEART
+              </span>
+
               <h2>
                 Care that goes
                 <br />
                 <em>deeper.</em>
               </h2>
             </div>
+
             <p>
               Every individual is different. Your care should be,
               too. Explore the services designed around your
@@ -323,11 +384,14 @@ function App() {
                   <span>{item.number}</span>
                   <ArrowUpRight size={20} />
                 </div>
+
                 <div className="specialty-icon">
                   <HeartPulse size={29} strokeWidth={1.4} />
                 </div>
+
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
+
                 <a href="#appointment">
                   Explore this service <ArrowRight size={15} />
                 </a>
@@ -336,17 +400,21 @@ function App() {
           </div>
         </section>
 
+        {/* Approach */}
         <section className="approach reveal" id="approach">
           <div className="approach-image">
             <img
               src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=85"
-              alt="Doctor discussing health with a patient"
+              alt="Mock consultation scene with doctor and patient"
+              loading="lazy"
             />
           </div>
+
           <div className="approach-content">
             <div className="section-label light">
               <span>03</span> / THE MEDORA DIFFERENCE
             </div>
+
             <h2>
               Medicine is
               <br />
@@ -354,6 +422,7 @@ function App() {
               <br />
               Care is <em>personal.</em>
             </h2>
+
             <p>
               A good consultation should leave you feeling
               heard, informed and confident about your
@@ -373,54 +442,72 @@ function App() {
           </div>
         </section>
 
+        {/* Testimonials */}
         <section className="testimonial section-padding reveal" id="testimonials">
           <div className="section-label">
             <span>04</span> / PATIENT EXPERIENCES
           </div>
+
           <div className="testimonial-inner">
             <span className="quote-mark">“</span>
+
             <h2>
               The difference was not just in the treatment.
               It was in the way everything was <em>explained,
               understood and cared for.</em>
             </h2>
+
             <div className="testimonial-author">
               <div className="author-line" />
+
               <div>
-                <strong>A PATIENT'S EXPERIENCE</strong>
-                <span>Shared with consent</span>
+                <strong>MOCK PATIENT TESTIMONIAL</strong>
+                <span>Illustrative sample content</span>
               </div>
             </div>
           </div>
         </section>
 
+        {/* FAQ */}
         <section className="faq section-padding reveal" id="faq">
           <div className="section-label">
             <span>05</span> / BEFORE YOUR VISIT
           </div>
+
           <div className="faq-grid">
             <div>
               <span className="small-kicker">A LITTLE CLARITY</span>
+
               <h2>
                 Questions?
                 <br />
                 <em>We're here.</em>
               </h2>
-              <p>Everything you need to feel prepared for your first visit.</p>
+
+              <p>
+                Everything you need to feel prepared for your first visit.
+              </p>
             </div>
+
             <div className="faq-list">
               {faqs.map((faq, index) => (
                 <div className="faq-item" key={faq.question}>
                   <button
                     className="faq-question"
-                    onClick={() => setActiveFaq(activeFaq === index ? -1 : index)}
+                    type="button"
+                    onClick={() =>
+                      setActiveFaq(activeFaq === index ? -1 : index)
+                    }
+                    aria-expanded={activeFaq === index}
                   >
                     {faq.question}
+
                     <ChevronDown
                       size={18}
                       className={activeFaq === index ? "rotated" : ""}
                     />
                   </button>
+
                   {activeFaq === index && (
                     <p className="faq-answer">{faq.answer}</p>
                   )}
@@ -430,20 +517,24 @@ function App() {
           </div>
         </section>
 
+        {/* Appointment */}
         <section className="appointment reveal" id="appointment">
           <div className="appointment-content">
             <div className="section-label light">
               <span>06</span> / YOUR NEXT STEP
             </div>
+
             <h2>
               Your heart deserves
               <br />
               <em>the best care.</em>
             </h2>
+
             <p>
               Start a conversation about your health.
               We look forward to meeting you.
             </p>
+
             <div className="clinic-details">
               <div><Clock3 size={18} /> Mon – Sat, 10 AM – 6 PM</div>
               <div><MapPin size={18} /> Medora Heart Clinic, Pune</div>
@@ -465,22 +556,39 @@ function App() {
               <div className="success-message">
                 <Check size={28} />
                 <strong>Request received!</strong>
-                <p>This is a demo form. No appointment has actually been booked.</p>
+                <p>
+                  This is a demo form. No appointment has actually been booked.
+                </p>
               </div>
             ) : (
               <>
                 <label>
                   Your name
-                  <input type="text" placeholder="Enter your full name" required />
+                  <input
+                    type="text"
+                    placeholder="Enter your full name"
+                    required
+                  />
                 </label>
+
                 <label>
                   Email address
-                  <input type="email" placeholder="you@example.com" required />
+                  <input
+                    type="email"
+                    placeholder="you@example.com"
+                    required
+                  />
                 </label>
+
                 <label>
                   Phone number
-                  <input type="tel" placeholder="+91 00000 00000" required />
+                  <input
+                    type="tel"
+                    placeholder="+91 00000 00000"
+                    required
+                  />
                 </label>
+
                 <label>
                   What would you like help with?
                   <select defaultValue="" required>
@@ -491,9 +599,11 @@ function App() {
                     <option>Follow-up Appointment</option>
                   </select>
                 </label>
+
                 <button className="button-primary form-submit" type="submit">
                   Request an Appointment <ArrowUpRight size={17} />
                 </button>
+
                 <span className="form-disclaimer">
                   Demo form only. Your information is not sent anywhere.
                 </span>
@@ -503,28 +613,48 @@ function App() {
         </section>
       </main>
 
+      {/* Footer */}
       <footer className="footer">
         <a href="#home" className="brand footer-brand">
           <span className="brand-icon">
             <HeartPulse size={23} />
           </span>
-          <span>MEDORA<small>THE ART OF BETTER HEALTH</small></span>
+
+          <span>
+            MEDORA
+            <small>THE ART OF BETTER HEALTH</small>
+          </span>
         </a>
 
         <span className="footer-note">
-          A DEMO MEDICAL BRAND · CREATED WITH CARE
+          MOCK MEDICAL PORTFOLIO · DEMONSTRATION WEBSITE
         </span>
 
-        <div className="footer-socials">
-          <a href="#home" aria-label="Instagram">IG</a>
-          <a href="#home" aria-label="LinkedIn">in</a>
-          <a href="#home" aria-label="Back to top"><Plus size={17} /></a>
-        </div>
+        <a
+          href="https://www.dypcoei.edu.in/incubation-centre/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="incubation-credit"
+        >
+          Designed by Incubation Center, DYPCOEI
+        </a>
 
         <span className="copyright">
           © 2026 MEDORA. ALL RIGHTS RESERVED.
         </span>
       </footer>
+
+      {/* Floating Back to Top */}
+      <button
+        className={`back-to-top ${showBackToTop ? "visible" : ""}`}
+        type="button"
+        onClick={scrollToTop}
+        aria-label="Back to top"
+        title="Back to top"
+        tabIndex={showBackToTop ? 0 : -1}
+      >
+        <ArrowUp size={21} />
+      </button>
     </div>
   );
 }
